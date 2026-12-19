@@ -26,7 +26,7 @@ import HomeLinks from "../components/HomeLinks.astro";
       <button id="open-home">▦　home</button>
       <div class="links"><HomeLinks /></div>
     </nav>
-    <button id="task" hidden>home</button>
+    <button id="task" aria-controls="home" aria-expanded="true">home</button>
     <HomeClock />
   </footer>
 </Layout>
@@ -38,41 +38,79 @@ import HomeLinks from "../components/HomeLinks.astro";
   const menu = document.getElementById('launcher')!;
   const minimize = document.getElementById('minimize')!;
 
-  function toggleSize() {
-    const full = panel.classList.toggle('full');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let motion: Animation | undefined;
+
+  // The desktop starts at the viewport origin. Animate between measured bounds
+  // so a dragged window returns to its own position.
+  function moveBetween(from: DOMRect, to: DOMRect, shrinking = false) {
+    motion?.cancel();
+    if (reducedMotion.matches) {
+      panel.hidden = shrinking;
+      return;
+    }
+    const { width, height } = panel.getBoundingClientRect();
+    const frame = (rect: DOMRect) => ({
+      transform: `translate(${rect.x}px, ${rect.y}px) scale(${rect.width / width}, ${rect.height / height})`,
+    });
+    motion = panel.animate([frame(from), frame(to)], {
+      duration: 240, easing: 'cubic-bezier(.22,.75,.25,1)',
+    });
+    if (shrinking) motion.onfinish = () => {
+      if (panel.inert) panel.hidden = true;
+    };
+  }
+
+  function setSize(full: boolean) {
+    panel.classList.toggle('full', full);
     maximize.textContent = full ? '❐' : '□';
     maximize.setAttribute('aria-label', full ? '元に戻す' : '最大化');
+  }
+  function toggleSize() {
+    const from = panel.getBoundingClientRect();
+    motion?.cancel();
+    setSize(!panel.classList.contains('full'));
+    moveBetween(from, panel.getBoundingClientRect());
   }
   maximize.onclick = toggleSize;
   bar.ondblclick = e => {
     if (!(e.target as Element).closest('button')) toggleSize();
   };
 
-  minimize.onclick = () => {
-    panel.hidden = true;
-    task.hidden = false;
+  function minimizeHome() {
+    task.setAttribute('aria-expanded', 'false');
     task.focus();
-  };
+    panel.inert = true;
+    moveBetween(panel.getBoundingClientRect(), task.getBoundingClientRect(), true);
+  }
+  minimize.onclick = minimizeHome;
   document.getElementById('close')!.onclick = () => {
-    panel.hidden = true;
+    motion?.cancel();
+    panel.hidden = task.hidden = true;
+    task.setAttribute('aria-expanded', 'false');
     panel.style.removeProperty('--x');
     panel.style.removeProperty('--y');
-    if (panel.classList.contains('full')) toggleSize();
+    setSize(false);
     document.querySelector<HTMLButtonElement>('[popovertarget]')!.focus();
   };
   function showHome() {
     menu.hidePopover();
-    task.hidden = true;
-    panel.hidden = false;
+    const from = panel.hidden ? task.getBoundingClientRect() : panel.getBoundingClientRect();
+    const restoring = panel.inert;
+    motion?.cancel();
+    task.hidden = panel.hidden = panel.inert = false;
+    task.setAttribute('aria-expanded', 'true');
+    if (restoring) moveBetween(from, panel.getBoundingClientRect());
     minimize.focus();
   }
-  task.onclick = showHome;
+  task.onclick = () => panel.inert ? showHome() : minimizeHome();
   document.getElementById('open-home')!.onclick = showHome;
 
   let dx = 0, dy = 0;
   bar.onpointerdown = e => {
     if (!e.isPrimary || e.button !== 0 || panel.classList.contains('full')
       || (e.target as Element).closest('button')) return;
+    motion?.cancel();
     const rect = panel.getBoundingClientRect();
     dx = e.clientX - rect.left;
     dy = e.clientY - rect.top;
@@ -99,7 +137,7 @@ import HomeLinks from "../components/HomeLinks.astro";
   #desktop {container-type:size;position:relative;overflow:hidden}
   section.window:not([hidden]) {display:flex;flex-direction:column}
   section.window {font:16px monospace;
-    position:absolute;box-sizing:border-box;width:min(420px,90vw);max-height:100%;
+    transform-origin:top left;position:absolute;box-sizing:border-box;width:min(420px,90vw);max-height:100%;
     top:0;left:0;
     transform:translate(clamp(0px,var(--x,calc(50vw - 50%)),calc(100vw - 100%)),clamp(0px,var(--y,calc(50cqh - 50%)),calc(100cqh - 100%)));
     border:1px solid #923341;background:#0e0c0d;box-shadow:7px 7px #380b12;
@@ -118,6 +156,9 @@ import HomeLinks from "../components/HomeLinks.astro";
   footer button:is(:hover,:focus-visible) {background:#92233a}
   footer {gap:10px}
   footer :global([data-clock]) {margin-left:auto}
+  #task {background:#211519}
+  #task[aria-expanded="true"] {background:#481019;box-shadow:inset 0 -3px #ef8692}
+  #task:hover {background:#81182a}
   #launcher {
     margin:0;inset:auto auto 52px 16px;background:#181114;
     border:1px solid #963747;padding:10px;color:inherit;
