@@ -1,15 +1,14 @@
 ---
+import "../styles/theme.css";
 import Layout from "../layouts/Layout.astro";
 ---
 
-<Layout type="profile" description="プロフィールとリンク集">
-	<section id="about">
-		<img src="/favicon.png" alt="FRAINのアイコン" width="160" height="160" />
+<Layout type="profile" description="FRAINのブログとリンク集">
+	<section>
+		<img src="/favicon.png" alt="FRAINのアイコン" width="144" height="144" />
 		<h1>FRAIN's Page</h1>
-		<p>RPGが割と好き。</p>
-		<nav aria-label="リンク">
-			<a href="#about">About</a>
-			<a href="/blog/">Blog</a>
+		<a class="blog" href="/blog/">Blog <span aria-hidden="true">→</span></a>
+		<nav aria-label="外部リンク">
 			<a href="https://twitter.com/f0ain_" target="_blank" rel="noopener">X</a>
 			<a href="https://github.com/F0AIN" target="_blank" rel="noopener">GitHub</a>
 			<a href="https://note.com/f0ain" target="_blank" rel="noopener">note</a>
@@ -18,12 +17,18 @@ import Layout from "../layouts/Layout.astro";
 </Layout>
 
 <style>
+	:global(body) {
+		margin: 0;
+		background: var(--bg);
+		color: var(--hi);
+		font-family: system-ui, sans-serif;
+	}
+
 	section {
 		display: grid;
-		justify-items: center;
+		place-items: center;
 		align-content: center;
-		min-height: calc(100svh - 1rem);
-		font-family: system-ui, sans-serif;
+		min-height: 100svh;
 	}
 
 	img {
@@ -31,19 +36,45 @@ import Layout from "../layouts/Layout.astro";
 	}
 
 	h1 {
-		margin: 1.5rem 0 0;
+		margin: 1.25rem 0 1.75rem;
+		font-size: 2rem;
+	}
+
+	a {
+		color: var(--muted);
+		text-decoration: none;
+		padding: 0.75rem;
+	}
+
+	.blog {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		width: 10rem;
+		padding: 0.75rem 1.25rem;
+		border-radius: 0.5rem;
+		background: var(--wine);
+		color: var(--hi);
+		font-weight: 600;
+	}
+
+	.blog span {
+		font-size: 1.25rem;
+	}
+
+	.blog:is(:hover, :focus-visible) {
+		background: var(--accent);
+		color: var(--bg);
 	}
 
 	nav {
 		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 1.25rem;
 		margin-top: 1rem;
 	}
 
-	a {
-		color: inherit;
+	nav a:is(:hover, :focus-visible) {
+		color: var(--accent);
+		text-decoration: underline;
 		text-underline-offset: 0.3em;
 	}
 </style>
