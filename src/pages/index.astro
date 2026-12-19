@@ -1,16 +1,48 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import About from "../components/About.astro";
-import Navbar from "../components/Navbar.astro";
-import NavLink from "../components/NavLink.astro";
 ---
 
-<Layout title="FRAIN's Page">
-	<Navbar showEndMenu={true}>
-		<NavLink body="About" href="#about" />
-	</Navbar>
-
-	<!-- Page content here -->
-
-	<About />
+<Layout type="profile" description="プロフィールとリンク集">
+	<section id="about">
+		<img src="/favicon.png" alt="FRAINのアイコン" width="160" height="160" />
+		<h1>FRAIN's Page</h1>
+		<p>RPGが割と好き。</p>
+		<nav aria-label="リンク">
+			<a href="#about">About</a>
+			<a href="https://twitter.com/f0ain_" target="_blank" rel="noopener">X</a>
+			<a href="https://github.com/F0AIN" target="_blank" rel="noopener">GitHub</a>
+			<a href="https://note.com/f0ain" target="_blank" rel="noopener">note</a>
+		</nav>
+	</section>
 </Layout>
+
+<style>
+	section {
+		display: grid;
+		justify-items: center;
+		align-content: center;
+		min-height: calc(100svh - 1rem);
+		font-family: system-ui, sans-serif;
+	}
+
+	img {
+		border-radius: 50%;
+	}
+
+	h1 {
+		margin: 1.5rem 0 0;
+	}
+
+	nav {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 1.25rem;
+		margin-top: 1rem;
+	}
+
+	a {
+		color: inherit;
+		text-underline-offset: 0.3em;
+	}
+</style>
