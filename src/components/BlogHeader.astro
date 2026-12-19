@@ -3,7 +3,7 @@ import "../styles/blog.css";
 ---
 
 <header>
-  <a href="/blog/">
+  <a class="logo" href="/blog/">
     <svg
       width="24"
       height="24"
@@ -21,3 +21,17 @@ import "../styles/blog.css";
     ↖ Home
   </a>
 </header>
+
+<style>
+  @font-face {
+    font-family: "Space Grotesk";
+    src: url("/fonts/space-grotesk/space-grotesk-latin-700-normal.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+  }
+
+  .logo {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+  }
+</style>
