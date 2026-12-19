@@ -1,11 +1,5 @@
-body {
-  --bg: #161214;
-  --ink: #dcd2d4;
-  --hi: #f8edef;
-  --accent: #e97777;
-  --muted: #b8a5a7;
-  --wine: #6b202a;
-}
+@import "./theme.css";
+
 body {
   margin: auto;
   width: min(1060px, 89%);
