@@ -7,8 +7,6 @@ My personal website.
 ## Tech Stack
 
 - [Astro](https://astro.build/)
-- [Tailwind CSS](https://tailwindcss.com/)
-- [daisyUI](https://daisyui.com/)
 
 ## Development
 

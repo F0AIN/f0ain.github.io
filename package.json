@@ -10,11 +10,6 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.2.2",
-    "astro": "^7.4.7",
-    "tailwindcss": "^4.2.2"
-  },
-  "devDependencies": {
-    "daisyui": "^5.5.19"
+    "astro": "^7.5.2"
   }
 }
