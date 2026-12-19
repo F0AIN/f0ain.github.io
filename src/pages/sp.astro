@@ -1,0 +1,87 @@
+---
+import Layout from "../layouts/Layout.astro";
+import HomeClock from "../components/HomeClock.astro";
+import HomeLinks from "../components/HomeLinks.astro";
+---
+<Layout type="profile" description="FRAINのブログとリンク集">
+  <section>
+    <svg aria-hidden="true" width="22" height="26" viewBox="0 0 22 26" fill="white">
+      <rect x="2" y="10" width="18" height="15" rx="4"/>
+      <path d="M5 11V8a6 6 0 0 1 12 0v3" fill="none" stroke="white" stroke-width="3"/>
+    </svg>
+    <HomeClock />
+    <small>
+      <a href="https://unsplash.com/photos/ces8_Bo7bhQ" target="_blank" rel="noopener">Photo by Paul Carmona on Unsplash</a>
+    </small>
+    <nav aria-label="外部リンク"><HomeLinks /></nav>
+    <a href="/blog/" aria-label="スライドしてブログを開く" draggable="false">
+      <span>スライドしてブログへ</span>
+      <b aria-hidden="true">→</b>
+    </a>
+  </section>
+</Layout>
+<script>
+  const link = document.querySelector<HTMLAnchorElement>('section a[href="/blog/"]')!;
+  const thumb = link.querySelector('b')!;
+  let start = 0;
+  let offset = 0;
+  const limit = () => link.clientWidth - thumb.offsetWidth - 12;
+  function reset() {
+    offset = 0;
+    thumb.style.transform = '';
+  }
+  link.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    start = e.clientX;
+    link.setPointerCapture(e.pointerId);
+  };
+  link.onpointermove = e => {
+    if (!link.hasPointerCapture(e.pointerId)) return;
+    offset = Math.max(0, Math.min(limit(), e.clientX - start));
+    thumb.style.transform = 'translateX(' + offset + 'px)';
+  };
+  link.onpointerup = e => {
+    if (!link.hasPointerCapture(e.pointerId)) return;
+    if (offset >= limit() * .8) location.assign(link.href);
+    reset();
+  };
+  link.onpointercancel = reset;
+  link.onclick = e => {
+    if (e.detail !== 0) e.preventDefault();
+  };
+</script>
+<style>
+  :global(body) {margin:0;background:#101022;font:16px system-ui,sans-serif;color:white}
+  section {
+    height:100vh;height:100dvh;box-sizing:border-box;overflow:clip;
+    background:linear-gradient(#08051099,transparent 42%,transparent 56%,#080510cc),url('/sunset-pier.webp') center 55% / cover;
+    display:flex;flex-direction:column;align-items:center;
+    padding:max(5dvh,env(safe-area-inset-top)) 0 max(4dvh,env(safe-area-inset-bottom));
+    text-align:center;
+  }
+  svg {margin-bottom:2dvh}
+  section :global([data-date]) {font-size:clamp(15px,2.5dvh,23px);font-weight:500}
+  section :global([data-time]) {
+    display:block;font:600 min(24vw,14dvh,128px)/1.05 system-ui;
+    letter-spacing:-.065em;font-variant-numeric:tabular-nums;
+  }
+  small {margin-top:auto;font-size:12px;text-shadow:0 1px 4px black}
+  small a {display:inline-block;padding:6px 10px}
+  small a:hover {text-decoration:underline}
+  nav {margin:0 0 2dvh;display:flex;gap:4vw}
+  nav {filter:drop-shadow(0 1px 4px black)}
+  section :global(a) {color:white;text-decoration:none}
+  section > a {
+    width:min(88vw,410px);background:#231b268c;border:1px solid #fff5;
+    backdrop-filter:blur(18px);border-radius:40px;position:relative;
+    line-height:64px;touch-action:none;user-select:none;cursor:grab;
+    font-size:clamp(13px,4vw,16px);
+  }
+  b {
+    position:absolute;inset:6px auto auto 6px;background:#fff;color:#341222;
+    width:52px;line-height:52px;border-radius:50%;font-size:26px;
+    transition:transform .2s;
+  }
+  a:active b {transition:none}
+  @media(max-height:450px){svg{display:none}section{background-position:center 65%}}
+</style>

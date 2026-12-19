@@ -1,80 +1,58 @@
 ---
-import "../styles/theme.css";
+import "../styles/xp-window.css";
 import Layout from "../layouts/Layout.astro";
+import HomeClock from "../components/HomeClock.astro";
+import HomeLinks from "../components/HomeLinks.astro";
 ---
-
-<Layout type="profile" description="FRAINのブログとリンク集">
-	<section>
-		<img src="/favicon.png" alt="FRAINのアイコン" width="144" height="144" />
-		<h1>FRAIN's Page</h1>
-		<a class="blog" href="/blog/">Blog <span aria-hidden="true">→</span></a>
-		<nav aria-label="外部リンク">
-			<a href="https://twitter.com/f0ain_" target="_blank" rel="noopener">Twitter</a>
-			<a href="https://github.com/F0AIN" target="_blank" rel="noopener">GitHub</a>
-			<a href="https://note.com/f0ain" target="_blank" rel="noopener">note</a>
-		</nav>
-	</section>
+<Layout title="frain's page" type="profile" description="FRAINのブログとリンク集">
+  <section class="window">
+    <header class="title-bar"><span class="title-bar-text">▦　home</span><span aria-hidden="true">━　□　×</span></header>
+    <img src="/favicon.png" alt="" width="92" height="92" />
+    <h1>frain's page</h1>
+    <nav>
+      <a href="/blog/">Blog</a>
+    </nav>
+  </section>
+  <footer><nav aria-label="外部リンク"><HomeLinks /></nav><HomeClock /></footer>
 </Layout>
-
 <style>
-	:global(body) {
-		margin: 0;
-		background: var(--bg);
-		color: var(--hi);
-		font-family: system-ui, sans-serif;
-	}
-
-	section {
-		display: grid;
-		place-items: center;
-		align-content: center;
-		min-height: 100svh;
-	}
-
-	img {
-		border-radius: 50%;
-	}
-
-	h1 {
-		margin: 1.25rem 0 1.75rem;
-		font-size: 2rem;
-	}
-
-	a {
-		color: var(--muted);
-		text-decoration: none;
-		padding: 0.75rem;
-	}
-
-	.blog {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		width: 10rem;
-		padding: 0.75rem 1.25rem;
-		border-radius: 0.5rem;
-		background: var(--wine);
-		color: var(--hi);
-		font-weight: 600;
-	}
-
-	.blog span {
-		font-size: 1.25rem;
-	}
-
-	.blog:is(:hover, :focus-visible) {
-		background: var(--accent);
-		color: var(--bg);
-	}
-
-	nav {
-		display: flex;
-		margin-top: 1rem;
-	}
-
-	nav a:is(:hover, :focus-visible) {
-		color: var(--accent);
-		text-decoration: underline;
-		text-underline-offset: 0.3em;
-	}
+  @font-face {
+    font-family: Space;
+    src: url('/fonts/space-grotesk/space-grotesk-latin-700-normal.woff2');
+    font-weight: 700;
+    font-display: swap;
+  }
+  :global(body) {margin:0;background:#000;color:#fff5f5;font:16px monospace}
+  :global(main) {
+    min-height:100svh;display:grid;grid-template-rows:1fr auto;
+    background:radial-gradient(#34181c 0.8px,transparent 1px) center/20px 20px;
+  }
+  section.window {font:16px monospace;
+    width:min(420px,90vw);margin:32px auto;align-self:center;
+    border:1px solid #923341;background:#0e0c0d;box-shadow:7px 7px #380b12;
+  }
+  header,footer {display:flex;justify-content:space-between;padding:12px 16px;font-size:14px}
+  header.title-bar {background:linear-gradient(#b54d59,#751626 16%,#510b17 90%,#35040c);border-color:#953746;text-shadow:none;padding:4px 10px;font:15px monospace}
+  footer nav {display:flex;gap:6px}
+  footer {align-items:center;padding:5px 16px;background:#100d0e;border-top:1px solid #681421}
+  footer :global([data-date]) {margin-right:20px;color:#c7baba}
+  img {display:block;margin:32px auto 12px;border-radius:50%}
+  h1 {text-align:center;font:700 32px Space,sans-serif;letter-spacing:.04em;margin:0}
+  section nav {padding:24px}
+  section nav :global(a) {
+    display:flex;align-items:center;gap:16px;color:inherit;text-decoration:none;
+    padding:16px;border-bottom:1px solid #342428;transition:.2s;
+  }
+  section nav :global(a)::before {
+    content:"";width:18px;height:14px;background:#bd6670;
+    clip-path:polygon(0 0,40% 0,52% 20%,100% 20%,100% 100%,0 100%);
+  }
+  section nav :global(a)::after {content:"↗";margin-left:auto}
+  section nav a:first-child {background:#481019}
+  section nav a:first-child::after {content:"→"}
+  section nav :global(a:is(:hover,:focus-visible,:active)) {
+    background:#81182a;padding-left:26px;box-shadow:inset 4px 0 #ef8692;
+  }
+  @media(prefers-reduced-motion:reduce){section nav :global(a){transition:none}}
+  @media(max-width:440px){footer :global([data-date]){display:none}}
 </style>
