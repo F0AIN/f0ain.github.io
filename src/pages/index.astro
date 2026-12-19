@@ -5,16 +5,85 @@ import HomeClock from "../components/HomeClock.astro";
 import HomeLinks from "../components/HomeLinks.astro";
 ---
 <Layout title="frain's page" type="profile" description="FRAINのブログとリンク集">
-  <section class="window">
-    <header class="title-bar"><span class="title-bar-text">▦　home</span><span aria-hidden="true">━　□　×</span></header>
-    <img src="/favicon.png" alt="" width="92" height="92" />
-    <h1>frain's page</h1>
-    <nav>
-      <a href="/blog/">Blog</a>
+  <div id="desktop">
+    <section class="window" id="home">
+      <header class="title-bar">
+        <span class="title-bar-text">▦　home</span>
+        <button id="minimize" aria-label="最小化">−</button>
+        <button id="maximize" aria-label="最大化">□</button>
+        <button id="close" aria-label="閉じる">×</button>
+      </header>
+      <div class="content">
+        <img src="/favicon.png" alt="" width="92" height="92" />
+        <h1>frain's page</h1>
+        <nav><a href="/blog/">Blog</a></nav>
+      </div>
+    </section>
+  </div>
+  <footer>
+    <button popovertarget="launcher">▦ Menu</button>
+    <nav id="launcher" popover aria-label="メニュー">
+      <button id="open-home">▦　home</button>
+      <div class="links"><HomeLinks /></div>
     </nav>
-  </section>
-  <footer><nav aria-label="外部リンク"><HomeLinks /></nav><HomeClock /></footer>
+    <button id="task" hidden>home</button>
+    <HomeClock />
+  </footer>
 </Layout>
+<script>
+  const panel = document.getElementById('home')!;
+  const bar = panel.querySelector('header')!;
+  const maximize = document.getElementById('maximize')!;
+  const task = document.getElementById('task')!;
+  const menu = document.getElementById('launcher')!;
+  const minimize = document.getElementById('minimize')!;
+
+  function toggleSize() {
+    const full = panel.classList.toggle('full');
+    maximize.textContent = full ? '❐' : '□';
+    maximize.setAttribute('aria-label', full ? '元に戻す' : '最大化');
+  }
+  maximize.onclick = toggleSize;
+  bar.ondblclick = e => {
+    if (!(e.target as Element).closest('button')) toggleSize();
+  };
+
+  minimize.onclick = () => {
+    panel.hidden = true;
+    task.hidden = false;
+    task.focus();
+  };
+  document.getElementById('close')!.onclick = () => {
+    panel.hidden = true;
+    panel.style.removeProperty('--x');
+    panel.style.removeProperty('--y');
+    if (panel.classList.contains('full')) toggleSize();
+    document.querySelector<HTMLButtonElement>('[popovertarget]')!.focus();
+  };
+  function showHome() {
+    menu.hidePopover();
+    task.hidden = true;
+    panel.hidden = false;
+    minimize.focus();
+  }
+  task.onclick = showHome;
+  document.getElementById('open-home')!.onclick = showHome;
+
+  let dx = 0, dy = 0;
+  bar.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0 || panel.classList.contains('full')
+      || (e.target as Element).closest('button')) return;
+    const rect = panel.getBoundingClientRect();
+    dx = e.clientX - rect.left;
+    dy = e.clientY - rect.top;
+    bar.setPointerCapture(e.pointerId);
+  };
+  bar.onpointermove = e => {
+    if (!bar.hasPointerCapture(e.pointerId)) return;
+    panel.style.setProperty('--x', (e.clientX - dx) + 'px');
+    panel.style.setProperty('--y', (e.clientY - dy) + 'px');
+  };
+</script>
 <style>
   @font-face {
     font-family: Space;
@@ -24,16 +93,41 @@ import HomeLinks from "../components/HomeLinks.astro";
   }
   :global(body) {margin:0;background:#000;color:#fff5f5;font:16px monospace}
   :global(main) {
-    min-height:100svh;display:grid;grid-template-rows:1fr auto;
+    height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;
     background:radial-gradient(#34181c 0.8px,transparent 1px) center/20px 20px;
   }
+  #desktop {container-type:size;position:relative;overflow:hidden}
+  section.window:not([hidden]) {display:flex;flex-direction:column}
   section.window {font:16px monospace;
-    width:min(420px,90vw);margin:32px auto;align-self:center;
+    position:absolute;box-sizing:border-box;width:min(420px,90vw);max-height:100%;
+    top:0;left:0;
+    transform:translate(clamp(0px,var(--x,calc(50vw - 50%)),calc(100vw - 100%)),clamp(0px,var(--y,calc(50cqh - 50%)),calc(100cqh - 100%)));
     border:1px solid #923341;background:#0e0c0d;box-shadow:7px 7px #380b12;
   }
   header,footer {display:flex;justify-content:space-between;padding:12px 16px;font-size:14px}
   header.title-bar {background:linear-gradient(#b54d59,#751626 16%,#510b17 90%,#35040c);border-color:#953746;text-shadow:none;padding:4px 10px;font:15px monospace}
-  footer nav {display:flex;gap:6px}
+  section.window.full {width:100%;height:100%;transform:none}
+  .content {overflow:auto;margin:auto;width:min(100%,420px)}
+  header.title-bar {height:32px;flex:none;touch-action:none;user-select:none;cursor:move;padding-right:4px}
+  .title-bar-text {flex:1}
+  .full header {cursor:default}
+  button {color:inherit;background:transparent;border:0;cursor:pointer;font:inherit}
+  header button {width:36px;height:32px;font-size:21px}
+  button:is(:hover,:focus-visible),footer button {background:#641421}
+  footer button {padding:10px 15px;border:1px solid #963747}
+  footer button:is(:hover,:focus-visible) {background:#92233a}
+  footer {gap:10px}
+  footer :global([data-clock]) {margin-left:auto}
+  #launcher {
+    margin:0;inset:auto auto 52px 16px;background:#181114;
+    border:1px solid #963747;padding:10px;color:inherit;
+  }
+  #open-home {width:100%;text-align:left}
+  .links {display:flex;gap:8px;margin-top:8px}
+  @media(max-height:430px){
+    .content img {width:48px;height:48px;margin:6px auto}
+    .content nav {padding:8px}
+  }
   footer {align-items:center;padding:5px 16px;background:#100d0e;border-top:1px solid #681421}
   footer :global([data-date]) {margin-right:20px;color:#c7baba}
   img {display:block;margin:32px auto 12px;border-radius:50%}
