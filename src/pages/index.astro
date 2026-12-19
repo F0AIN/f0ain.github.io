@@ -3,124 +3,136 @@ import "../styles/xp-window.css";
 import Layout from "../layouts/Layout.astro";
 import HomeClock from "../components/HomeClock.astro";
 import HomeLinks from "../components/HomeLinks.astro";
+import AnalogClock from "../components/AnalogClock.astro";
+const apps = ['home', 'clock'];
 ---
 <Layout title="frain's page" type="profile" description="FRAINのブログとリンク集">
   <div id="desktop">
-    <section class="window" id="home">
+    {apps.map(app => (
+    <section class="window" id={app} aria-label={app}>
       <header class="title-bar">
-        <span class="title-bar-text">▦　home</span>
-        <button id="minimize" aria-label="最小化">−</button>
-        <button id="maximize" aria-label="最大化">□</button>
-        <button id="close" aria-label="閉じる">×</button>
+        <span class="title-bar-text">▦ {app}</span>
+        <button class="minimize" aria-label="最小化">−</button>
+        <button class="maximize" aria-label="最大化">□</button>
+        <button class="close" aria-label="閉じる">×</button>
       </header>
-      <div class="content">
+      {app === "clock" ? <AnalogClock /> : <div class="content">
         <img src="/favicon.png" alt="" width="92" height="92" />
         <h1>frain's page</h1>
         <nav><a href="/blog/">Blog</a></nav>
-      </div>
+      </div>}
     </section>
+    ))}
   </div>
   <footer>
     <button popovertarget="launcher">▦ Menu</button>
     <nav id="launcher" popover aria-label="メニュー">
-      <button id="open-home">▦　home</button>
+      {apps.map(app => <button class="open" id={"open-" + app}>▦ {app}</button>)}
       <div class="links"><HomeLinks /></div>
     </nav>
-    <button id="task" aria-controls="home" aria-expanded="true">home</button>
+    {apps.map(app => <button class="task" aria-controls={app} aria-expanded="true">{app}</button>)}
     <HomeClock />
   </footer>
 </Layout>
 <script>
-  const panel = document.getElementById('home')!;
-  const bar = panel.querySelector('header')!;
-  const maximize = document.getElementById('maximize')!;
-  const task = document.getElementById('task')!;
-  const menu = document.getElementById('launcher')!;
-  const minimize = document.getElementById('minimize')!;
-
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let motion: Animation | undefined;
-
-  // The desktop starts at the viewport origin. Animate between measured bounds
-  // so a dragged window returns to its own position.
-  function moveBetween(from: DOMRect, to: DOMRect, shrinking = false) {
-    motion?.cancel();
-    if (reducedMotion.matches) {
-      panel.hidden = shrinking;
-      return;
+  let layer = 0;
+  document.querySelectorAll<HTMLElement>('#desktop .window').forEach(panel => {
+    function activate() {
+      panel.style.zIndex = String(++layer);
     }
-    const { width, height } = panel.getBoundingClientRect();
-    const frame = (rect: DOMRect) => ({
-      transform: `translate(${rect.x}px, ${rect.y}px) scale(${rect.width / width}, ${rect.height / height})`,
-    });
-    motion = panel.animate([frame(from), frame(to)], {
-      duration: 240, easing: 'cubic-bezier(.22,.75,.25,1)',
-    });
-    if (shrinking) motion.onfinish = () => {
-      if (panel.inert) panel.hidden = true;
+    panel.addEventListener('pointerdown', activate);
+    panel.addEventListener('focusin', activate);
+    const bar = panel.querySelector('header')!;
+    const maximize = panel.querySelector<HTMLButtonElement>('.maximize')!;
+    const task = document.querySelector<HTMLButtonElement>(`[aria-controls=${panel.id}]`)!;
+    const menu = document.getElementById('launcher')!;
+    const minimize = panel.querySelector<HTMLButtonElement>('.minimize')!;
+
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let motion: Animation | undefined;
+
+    // The desktop starts at the viewport origin. Animate between measured bounds
+    // so a dragged window returns to its own position.
+    function moveBetween(from: DOMRect, to: DOMRect, shrinking = false) {
+      motion?.cancel();
+      if (reducedMotion.matches) {
+        panel.hidden = shrinking;
+        return;
+      }
+      const { width, height } = panel.getBoundingClientRect();
+      const frame = (rect: DOMRect) => ({
+        transform: `translate(${rect.x}px, ${rect.y}px) scale(${rect.width / width}, ${rect.height / height})`,
+      });
+      motion = panel.animate([frame(from), frame(to)], {
+        duration: 240, easing: 'cubic-bezier(.22,.75,.25,1)',
+      });
+      if (shrinking) motion.onfinish = () => {
+        if (panel.inert) panel.hidden = true;
+      };
+    }
+
+    function setSize(full: boolean) {
+      panel.classList.toggle('full', full);
+      maximize.textContent = full ? '❐' : '□';
+      maximize.setAttribute('aria-label', full ? '元に戻す' : '最大化');
+    }
+    function toggleSize() {
+      const from = panel.getBoundingClientRect();
+      motion?.cancel();
+      setSize(!panel.classList.contains('full'));
+      moveBetween(from, panel.getBoundingClientRect());
+    }
+    maximize.onclick = toggleSize;
+    bar.ondblclick = e => {
+      if (!(e.target as Element).closest('button')) toggleSize();
     };
-  }
 
-  function setSize(full: boolean) {
-    panel.classList.toggle('full', full);
-    maximize.textContent = full ? '❐' : '□';
-    maximize.setAttribute('aria-label', full ? '元に戻す' : '最大化');
-  }
-  function toggleSize() {
-    const from = panel.getBoundingClientRect();
-    motion?.cancel();
-    setSize(!panel.classList.contains('full'));
-    moveBetween(from, panel.getBoundingClientRect());
-  }
-  maximize.onclick = toggleSize;
-  bar.ondblclick = e => {
-    if (!(e.target as Element).closest('button')) toggleSize();
-  };
+    function minimizeWindow() {
+      task.setAttribute('aria-expanded', 'false');
+      task.focus();
+      panel.inert = true;
+      moveBetween(panel.getBoundingClientRect(), task.getBoundingClientRect(), true);
+    }
+    minimize.onclick = minimizeWindow;
+    panel.querySelector<HTMLButtonElement>('.close')!.onclick = () => {
+      motion?.cancel();
+      panel.hidden = task.hidden = true;
+      task.setAttribute('aria-expanded', 'false');
+      panel.style.removeProperty('--x');
+      panel.style.removeProperty('--y');
+      setSize(false);
+      document.querySelector<HTMLButtonElement>('[popovertarget]')!.focus();
+    };
+    function showWindow() {
+      activate();
+      menu.hidePopover();
+      const from = panel.hidden ? task.getBoundingClientRect() : panel.getBoundingClientRect();
+      const restoring = panel.inert;
+      motion?.cancel();
+      task.hidden = panel.hidden = panel.inert = false;
+      task.setAttribute('aria-expanded', 'true');
+      if (restoring) moveBetween(from, panel.getBoundingClientRect());
+      minimize.focus();
+    }
+    task.onclick = () => panel.inert ? showWindow() : minimizeWindow();
+    document.getElementById('open-' + panel.id)!.onclick = showWindow;
 
-  function minimizeHome() {
-    task.setAttribute('aria-expanded', 'false');
-    task.focus();
-    panel.inert = true;
-    moveBetween(panel.getBoundingClientRect(), task.getBoundingClientRect(), true);
-  }
-  minimize.onclick = minimizeHome;
-  document.getElementById('close')!.onclick = () => {
-    motion?.cancel();
-    panel.hidden = task.hidden = true;
-    task.setAttribute('aria-expanded', 'false');
-    panel.style.removeProperty('--x');
-    panel.style.removeProperty('--y');
-    setSize(false);
-    document.querySelector<HTMLButtonElement>('[popovertarget]')!.focus();
-  };
-  function showHome() {
-    menu.hidePopover();
-    const from = panel.hidden ? task.getBoundingClientRect() : panel.getBoundingClientRect();
-    const restoring = panel.inert;
-    motion?.cancel();
-    task.hidden = panel.hidden = panel.inert = false;
-    task.setAttribute('aria-expanded', 'true');
-    if (restoring) moveBetween(from, panel.getBoundingClientRect());
-    minimize.focus();
-  }
-  task.onclick = () => panel.inert ? showHome() : minimizeHome();
-  document.getElementById('open-home')!.onclick = showHome;
-
-  let dx = 0, dy = 0;
-  bar.onpointerdown = e => {
-    if (!e.isPrimary || e.button !== 0 || panel.classList.contains('full')
-      || (e.target as Element).closest('button')) return;
-    motion?.cancel();
-    const rect = panel.getBoundingClientRect();
-    dx = e.clientX - rect.left;
-    dy = e.clientY - rect.top;
-    bar.setPointerCapture(e.pointerId);
-  };
-  bar.onpointermove = e => {
-    if (!bar.hasPointerCapture(e.pointerId)) return;
-    panel.style.setProperty('--x', (e.clientX - dx) + 'px');
-    panel.style.setProperty('--y', (e.clientY - dy) + 'px');
-  };
+    let dx = 0, dy = 0;
+    bar.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0 || panel.classList.contains('full')
+        || (e.target as Element).closest('button')) return;
+      motion?.cancel();
+      const rect = panel.getBoundingClientRect();
+      dx = e.clientX - rect.left;
+      dy = e.clientY - rect.top;
+      bar.setPointerCapture(e.pointerId);
+    };
+    bar.onpointermove = e => {
+      if (!bar.hasPointerCapture(e.pointerId)) return;
+      panel.style.setProperty('--x', (e.clientX - dx) + 'px');
+      panel.style.setProperty('--y', (e.clientY - dy) + 'px');
+    };
+  });
 </script>
 <style>
   @font-face {
@@ -139,33 +151,51 @@ import HomeLinks from "../components/HomeLinks.astro";
   section.window {font:16px monospace;
     transform-origin:top left;position:absolute;box-sizing:border-box;width:min(420px,90vw);max-height:100%;
     top:0;left:0;
-    transform:translate(clamp(0px,var(--x,calc(50vw - 50%)),calc(100vw - 100%)),clamp(0px,var(--y,calc(50cqh - 50%)),calc(100cqh - 100%)));
+    transform:translate(clamp(0px,var(--x,var(--start-x)),calc(100vw - 100%)),clamp(0px,var(--y,var(--start-y)),calc(100cqh - 100%)));
     border:1px solid #923341;background:#0e0c0d;box-shadow:7px 7px #380b12;
   }
   header,footer {display:flex;justify-content:space-between;padding:12px 16px;font-size:14px}
   header.title-bar {background:linear-gradient(#b54d59,#751626 16%,#510b17 90%,#35040c);border-color:#953746;text-shadow:none;padding:4px 10px;font:15px monospace}
+  #home {--start-x:calc(50vw - 50% - 128px);--start-y:calc(50cqh - 50%)}
+  #clock {--start-x:calc(50vw + 110px);--start-y:calc(50cqh - 50%);width:216px}
+  #clock.full {width:100%;justify-content:center}
+  #clock.full header {position:absolute;top:0;left:0;right:0}
+  @container (width < 700px) and (height > 450px) {
+    #home {--start-x:calc(50vw - 50%);--start-y:calc(50cqh - 100% + 38px)}
+    #clock {--start-x:calc(50vw - 50%);--start-y:calc(50cqh + 64px)}
+  }
+  @container (width < 700px) and (height <= 450px) {
+    #home:not(.full) {width:calc(100vw - 244px)}
+    #clock {--start-x:calc(100vw - 228px)}
+  }
+  @container (width < 700px) and (450px < height < 626px) {
+    #home {--start-y:calc(50cqh - 244px)}
+    #clock {--start-y:calc(50cqh - 6px)}
+  }
   section.window.full {width:100%;height:100%;transform:none}
   .content {overflow:auto;margin:auto;width:min(100%,420px)}
   header.title-bar {height:32px;flex:none;touch-action:none;user-select:none;cursor:move;padding-right:4px}
-  .title-bar-text {flex:1}
+  .title-bar-text {flex:1;white-space:nowrap}
   .full header {cursor:default}
   button {color:inherit;background:transparent;border:0;cursor:pointer;font:inherit}
   header button {width:36px;height:32px;font-size:21px}
   button:is(:hover,:focus-visible),footer button {background:#641421}
   footer button {padding:10px 15px;border:1px solid #963747}
   footer button:is(:hover,:focus-visible) {background:#92233a}
-  footer {gap:10px}
+  footer {gap:8px}
+  @media(max-width:380px){footer button {padding-inline:8px}}
+  .open + .open {margin-top:4px}
   footer :global([data-clock]) {margin-left:auto}
-  #task {background:#211519}
-  #task[aria-expanded="true"] {background:#481019;box-shadow:inset 0 -3px #ef8692}
-  #task:hover {background:#81182a}
+  .task {background:#211519}
+  .task[aria-expanded="true"] {background:#481019;box-shadow:inset 0 -3px #ef8692}
+  .task:hover {background:#81182a}
   #launcher {
     margin:0;inset:auto auto 52px 16px;background:#181114;
     border:1px solid #963747;padding:10px;color:inherit;
   }
-  #open-home {width:100%;text-align:left}
+  .open {width:100%;text-align:left}
   .links {display:flex;gap:8px;margin-top:8px}
-  @media(max-height:430px){
+  @media(max-height:430px), (max-width:699px) and (max-height:680px){
     .content img {width:48px;height:48px;margin:6px auto}
     .content nav {padding:8px}
   }
@@ -189,5 +219,5 @@ import HomeLinks from "../components/HomeLinks.astro";
     background:#81182a;padding-left:26px;box-shadow:inset 4px 0 #ef8692;
   }
   @media(prefers-reduced-motion:reduce){section nav :global(a){transition:none}}
-  @media(max-width:440px){footer :global([data-date]){display:none}}
+  @media(max-width:580px){footer :global([data-date]){display:none}}
 </style>
