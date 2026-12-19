@@ -1,0 +1,12 @@
+<span data-clock><span data-date></span><span data-time></span></span>
+<script>
+  const date = document.querySelector('[data-date]')!;
+  const time = document.querySelector('[data-time]')!;
+  function update() {
+    const now = new Date();
+    date.textContent = now.toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'});
+    time.textContent = now.toTimeString().slice(0,5);
+  }
+  update();
+  setInterval(update, 1000);
+</script>
