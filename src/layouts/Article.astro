@@ -1,0 +1,108 @@
+---
+import type { MarkdownLayoutProps } from "astro";
+import Layout from "./Layout.astro";
+import "../styles/article.css";
+
+type Props = MarkdownLayoutProps<{
+  title: string;
+  description: string;
+  date: string;
+  tags: string[];
+}>;
+const { frontmatter: post, headings } = Astro.props;
+const sections = headings.filter((h) => h.depth === 1);
+---
+
+<Layout title={post.title} description={post.description} type="article">
+  <div id="top" class="blog">
+    <header>
+      <a href="/">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M3 5Q8 4 12 7Q16 4 21 5V19Q16 18 12 21Q8 18 3 19ZM12 7V21" />
+        </svg>{" "}
+        FRAIN’s Blog
+      </a>
+    </header>
+    <div class="reading">
+      <article aria-labelledby="title">
+        <div class="meta">
+          <time datetime={post.date}>{post.date.replaceAll("-", " / ")}</time>
+          {post.tags.map((tag) => (
+            <span>#{tag}</span>
+          ))}
+        </div>
+        <p id="title">{post.title}</p>
+        <slot />
+      </article>
+      {sections.length > 0 && (
+        <aside>
+          <strong>目次</strong>
+          {sections.map((h) => (
+            <a href={"#" + h.slug}>{h.text}</a>
+          ))}
+        </aside>
+      )}
+    </div>
+    <footer>
+      自分が読みたいことを、AIで生成したMarkdownにまとめた個人ブログです。
+    </footer>
+    <button class="toc" popovertarget="jump">
+      <svg
+        width="19"
+        height="18"
+        stroke="currentColor"
+        stroke-width="1.8"
+        viewBox="0 0 20 18"
+        aria-hidden="true"
+      >
+        <path d="M1 3h2m3 0h13M1 9h2m3 0h13M1 15h2m3 0h13" />
+      </svg>
+      目次
+    </button>
+    <nav id="jump" popover aria-label="記事の目次">
+      <a href="#top">↑　ページトップ</a>
+      {sections.map((h) => (
+        <a href={"#" + h.slug}>{h.text}</a>
+      ))}
+    </nav>
+  </div>
+</Layout>
+<script>
+  const menu = document.querySelector<HTMLElement>("#jump");
+  menu?.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("a"))
+      menu.hidePopover();
+  });
+  const blocks = document.querySelectorAll('pre[data-language="mermaid"]');
+  if (blocks.length) {
+    const { default: mermaid } = await import("mermaid");
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: "dark",
+      securityLevel: "strict",
+      flowchart: { htmlLabels: false },
+      sequence: { width: 95, actorMargin: 35, height: 45 },
+    });
+    for (const [index, block] of blocks.entries()) {
+      try {
+        const { svg } = await mermaid.render(
+          "diagram-" + index,
+          block.textContent ?? "",
+        );
+        const figure = document.createElement("figure");
+        figure.innerHTML = svg;
+        block.replaceWith(figure);
+      } catch (error) {
+        console.error("Mermaid rendering failed", error);
+      }
+    }
+  }
+</script>
