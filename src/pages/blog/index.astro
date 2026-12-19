@@ -14,10 +14,9 @@ for (const post of posts.sort((a, b) =>
   months.get(month)!.push(post);
 }
 const description =
-  "自分が読みたいことを、AIで生成したMarkdownにまとめた個人ブログです。";
----
+  "AI経由で調べたことを読むために、ブログ形式で生成させた自分のための記事ページです"; ---
 
-<Layout title="記事一覧 | FRAIN’s Blog" description={description}>
+<Layout title="記事一覧 | frain’s inventory" description={description}>
   <BlogHeader />
   <div class="archive">
     <h1>記事一覧</h1>
