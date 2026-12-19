@@ -1,38 +1,26 @@
 ---
 layout: ../../layouts/Article.astro
-title: "Space Groteskを自分のサイトで配信してもいい？"
-description: "ブログのロゴを例に、SIL Open Font License 1.1の読み方と、AstroでWebフォントをセルフホスティングする手順をまとめる。"
+title: "フォントの利用検討とライセンスの調査"
+description: "Space Groteskを自分のサイトから配信できるか調べ、SIL Open Font License 1.1の概要とAstroでの利用手順をまとめた。"
 date: "2026-12-19"
 tags: [Astro, CSS, フォント]
 ---
 
-ブログのヘッダーにある「frain's inventory」。この短い英字だけ、少しゲームのメニューらしい雰囲気にしたい。そこで選んだのが [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) の太字だ。
+ブログ「frain's inventory」のロゴには、Google Fontsの [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk)（Bold、700）を選んだ。
 
-気になったのは、フォントを公開リポジトリに入れて、GitHub Pagesから誰でもダウンロードできる状態にしていいのか、という点だった。
+# 自分のサイトから配信してもいいか
 
-**Space Groteskの場合は、著作権表示とライセンス全文を添えて、自分のサイトから配信できる。** 今回はフォントと同じディレクトリに `OFL.txt` を置くことにした。
+**Space Groteskは、著作権表示とライセンス全文を添えて、自分のサイトから配信できる。** 今回はフォントファイルと同じディレクトリに、両方を収めた `OFL.txt` を置く。
 
-# ロゴを見せるとき、何を配っているか
+CSSの `@font-face` を使うと、閲覧者のブラウザがサイトからフォントファイルを取得する。このため、ロゴへの利用に加えて、公開リポジトリにファイルを置き、GitHub Pagesから再配布できるかも確認した。
 
-同じ見た目のロゴでも、ブラウザが受け取るファイルには違いがある。
-
-| ロゴの作り方 | 閲覧者に届くもの |
-| --- | --- |
-| 文字をPNGに書き出す | 画像 |
-| 文字をパスに変換してSVGにする | 図形のデータ |
-| CSSの `@font-face` で表示する | テキストとフォントファイル |
-
-上の2つは、フォントを埋め込まない限り、作ったロゴだけを渡す。今回は3つ目だ。文字をブラウザで描画するため、閲覧者にもフォントそのものが届く。そこで、**フォントの再配布条件**を調べた。
-
-# ライセンスのどこを読んだか
-
-まず、実際に使った [Fontsourceの配布物](https://www.npmjs.com/package/@fontsource/space-grotesk/v/5.3.1) にある `LICENSE` を開いた。冒頭の著作権表示は次のとおり。
+実際に使うファイルは [FontsourceのSpace Grotesk 5.3.1](https://www.npmjs.com/package/@fontsource/space-grotesk/v/5.3.1) から入手した。同梱の `LICENSE` を [Google FontsのOFL.txt](https://github.com/google/fonts/blob/main/ofl/spacegrotesk/OFL.txt) と照合すると、どちらも **SIL Open Font License 1.1（OFL）** で、次の著作権表示が記載されていた。
 
 > Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
 
-続いて [Google Fontsにある同書体のOFL.txt](https://github.com/google/fonts/blob/main/ofl/spacegrotesk/OFL.txt) と照合した。どちらも **SIL Open Font License 1.1**。利用や埋め込み、再配布を認めたうえで、いくつか条件を設けている。
+# SIL Open Font License 1.1の概要
 
-## 今回の判断に関わる条項
+OFLはフォントの利用、埋め込み、改変、再配布を認めている。今回のようにWebフォントを自分のサイトから配信する場合は、[ライセンス原文](https://openfontlicense.org/open-font-license-official-text/)の次の3点が関係する。
 
 - **第1項**　フォント単体の販売は禁止。商用サイトで使うことはできる。
 - **第2項**　配布するコピーに著作権表示とライセンスを含める。今回は同梱の `LICENSE` を内容ごと `OFL.txt` としてコピーした。サイトのフッターに著者名を表示する義務はない。
@@ -84,7 +72,7 @@ Astroは [public ディレクトリ](https://docs.astro.build/ja/basics/project-
 
 最初の `700` は「このファイルは太字」、次の `700` は「この要素で太字を使う」という指定だ。`swap` にしておくと、読み込み中は代替フォントで表示され、準備ができたら切り替わる。
 
-# ブラウザで答え合わせ
+## ブラウザで表示を確認する
 
 1. `npm run build` のあと、`dist/fonts/space-grotesk/` にWOFF2と `OFL.txt` が両方あるか確認する。
 2. `npm run preview` で記事一覧を開く。Chromeの開発者ツールで **Network → Font** を選び、ページを再読み込みする。フォントの取得先が自分のサイトになっていればよい。
