@@ -1,0 +1,142 @@
+---
+import type { MarkdownInstance } from "astro";
+import BlogHeader from "../../components/BlogHeader.astro";
+import Layout from "../../layouts/Layout.astro";
+
+type Post = MarkdownInstance<{ title: string; date: string; tags: string[] }>;
+const posts = Object.values(import.meta.glob<Post>("./*.md", { eager: true }));
+const months = new Map<string, Post[]>();
+for (const post of posts.sort((a, b) =>
+  b.frontmatter.date.localeCompare(a.frontmatter.date),
+)) {
+  const month = post.frontmatter.date.slice(0, 7);
+  if (!months.has(month)) months.set(month, []);
+  months.get(month)!.push(post);
+}
+const description =
+  "自分が読みたいことを、AIで生成したMarkdownにまとめた個人ブログです。";
+---
+
+<Layout title="記事一覧 | FRAIN’s Blog" description={description}>
+  <BlogHeader />
+  <div class="archive">
+    <h1>記事一覧</h1>
+    <p>{description}</p>
+    {Array.from(months, ([month, entries]) => (
+      <section>
+        <h2>{month.replace("-", " / ")}</h2>
+        <ul>
+          {entries.map(({ frontmatter: post, url }) => (
+            <li>
+              <time datetime={post.date}>
+                {post.date.slice(5).replace("-", ".")}
+              </time>
+              <a href={url}>{post.title}</a>
+              <div class="tags">
+                {post.tags.map((tag) => (
+                  <span>#{tag}</span>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Layout>
+<style>
+  .archive {
+    margin: 48px auto 90px;
+    max-width: 920px;
+  }
+  h1 {
+    font-size: 32px;
+    color: var(--hi);
+    margin: 0;
+    line-height: 1.5;
+  }
+  h1:before {
+    content: "# ";
+    font-family: monospace;
+    color: var(--accent);
+  }
+  p {
+    margin: 8px 0 0;
+    font-size: 16px;
+  }
+  h2 {
+    margin: 32px 0 10px;
+    font: 600 20px monospace;
+    color: var(--hi);
+  }
+  h2:before {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin: 0 12px 3px 0;
+  }
+  ul {
+    padding: 0;
+    margin: 0;
+  }
+  li {
+    display: grid;
+    grid-template-columns: auto 1fr fit-content(40%);
+    gap: 20px;
+    align-items: center;
+    padding: 17px 0;
+    border-top: 1px solid var(--rule);
+    overflow-wrap: anywhere;
+  }
+  a {
+    font-size: 18px;
+    font-weight: bold;
+    line-height: 1.5;
+    color: var(--hi);
+    text-decoration: none;
+  }
+  a:hover,
+  a:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  time,
+  .tags {
+    font: 14px/1.6 monospace;
+    color: var(--muted);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 15px;
+    color: var(--accent);
+  }
+  @media (max-width: 760px) {
+    .archive {
+      margin-top: 30px;
+    }
+    h1 {
+      font-size: 26px;
+    }
+    p {
+      font-size: 15px;
+    }
+    li {
+      grid-template-columns: auto 1fr;
+      gap: 3px 12px;
+      padding: 14px 0;
+    }
+    a {
+      grid-column: 1/-1;
+      grid-row: 2;
+      font-size: 16px;
+    }
+    time,
+    .tags {
+      font-size: 13px;
+    }
+  }
+</style>

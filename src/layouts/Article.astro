@@ -1,5 +1,6 @@
 ---
 import type { MarkdownLayoutProps } from "astro";
+import BlogHeader from "../components/BlogHeader.astro";
 import Layout from "./Layout.astro";
 import "../styles/article.css";
 
@@ -15,22 +16,7 @@ const sections = headings.filter((h) => h.depth === 1);
 
 <Layout title={post.title} description={post.description} type="article">
   <div id="top" class="blog">
-    <header>
-      <a href="/">
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          aria-hidden="true"
-        >
-          <path d="M3 5Q8 4 12 7Q16 4 21 5V19Q16 18 12 21Q8 18 3 19ZM12 7V21" />
-        </svg>{" "}
-        FRAIN’s Blog
-      </a>
-    </header>
+    <BlogHeader />
     <div class="reading">
       <article aria-labelledby="title">
         <div class="meta">
