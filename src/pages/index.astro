@@ -17,10 +17,13 @@ const apps = ['home', 'clock'];
         <button class="close" aria-label="閉じる">×</button>
       </header>
       {app === "clock" ? <AnalogClock /> : <div class="content">
-        <img src="/favicon.png" alt="" width="92" height="92" />
+        <img draggable="false" src="/favicon.png" alt="" width="92" height="92" />
         <h1>frain's page</h1>
         <nav><a href="/blog/">Blog</a></nav>
       </div>}
+      {['n','s','e','w','ne','nw','se','sw'].map(edge => (
+        <span aria-hidden="true" data-edge={edge} style={{cursor: edge + '-resize'}} />
+      ))}
     </section>
     ))}
   </div>
@@ -35,6 +38,8 @@ const apps = ['home', 'clock'];
   </footer>
 </Layout>
 <script>
+  // Suppress native link and image dragging only inside this desktop.
+  document.querySelector('main')!.addEventListener('dragstart', event => event.preventDefault());
   let layer = 0;
   document.querySelectorAll<HTMLElement>('#desktop .window').forEach(panel => {
     function activate() {
@@ -100,6 +105,9 @@ const apps = ['home', 'clock'];
       task.setAttribute('aria-expanded', 'false');
       panel.style.removeProperty('--x');
       panel.style.removeProperty('--y');
+      panel.classList.remove('resized');
+      panel.style.removeProperty('--w');
+      panel.style.removeProperty('--h');
       setSize(false);
       document.querySelector<HTMLButtonElement>('[popovertarget]')!.focus();
     };
@@ -116,6 +124,36 @@ const apps = ['home', 'clock'];
     }
     task.onclick = () => panel.inert ? showWindow() : minimizeWindow();
     document.getElementById('open-' + panel.id)!.onclick = showWindow;
+
+    panel.querySelectorAll<HTMLElement>('[data-edge]').forEach(handle => {
+      const edge = handle.dataset.edge!;
+      handle.onpointerdown = start => {
+        if (!start.isPrimary || start.button !== 0 || panel.classList.contains('full')) return;
+        start.preventDefault();
+        motion?.cancel();
+        const box = panel.getBoundingClientRect();
+        const desktop = panel.parentElement!.getBoundingClientRect();
+        const minWidth = Math.min(box.width, panel.id === 'clock' ? 204 : 248);
+        const minHeight = Math.min(box.height, 200);
+        handle.setPointerCapture(start.pointerId);
+        handle.onpointermove = e => {
+          if (!handle.hasPointerCapture(e.pointerId)) return;
+          const dx = e.clientX - start.clientX;
+          const dy = e.clientY - start.clientY;
+          // Keep the opposite edge fixed while resizing.
+          const left = edge.includes('w') ? Math.max(0, Math.min(box.left + dx, box.right - minWidth)) : box.left;
+          const top = edge.includes('n') ? Math.max(0, Math.min(box.top + dy, box.bottom - minHeight)) : box.top;
+          const right = edge.includes('e') ? Math.min(desktop.right, Math.max(box.right + dx, left + minWidth)) : box.right;
+          const bottom = edge.includes('s') ? Math.min(desktop.bottom, Math.max(box.bottom + dy, top + minHeight)) : box.bottom;
+          panel.style.setProperty('--x', left + 'px');
+          panel.style.setProperty('--y', top + 'px');
+          panel.classList.add('resized');
+          panel.style.setProperty('--w', (right - left) + 'px');
+          panel.style.setProperty('--h', (bottom - top) + 'px');
+        };
+      };
+      handle.onlostpointercapture = () => { handle.onpointermove = null; };
+    });
 
     let dx = 0, dy = 0;
     bar.onpointerdown = e => {
@@ -142,6 +180,10 @@ const apps = ['home', 'clock'];
     font-display: swap;
   }
   :global(body) {margin:0;background:#000;color:#fff5f5;font:16px monospace}
+  :global(main), :global(main *) {
+    -webkit-user-select:none;
+    user-select:none;
+  }
   :global(main) {
     height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;
     background:radial-gradient(#34181c 0.8px,transparent 1px) center/20px 20px;
@@ -149,7 +191,7 @@ const apps = ['home', 'clock'];
   #desktop {container-type:size;position:relative;overflow:hidden}
   section.window:not([hidden]) {display:flex;flex-direction:column}
   section.window {font:16px monospace;
-    transform-origin:top left;position:absolute;box-sizing:border-box;width:min(420px,90vw);max-height:100%;
+    transform-origin:top left;position:absolute;box-sizing:border-box;width:var(--w,min(420px,90vw));height:var(--h,auto);max-width:100%;max-height:100%;
     top:0;left:0;
     transform:translate(clamp(0px,var(--x,var(--start-x)),calc(100vw - 100%)),clamp(0px,var(--y,var(--start-y)),calc(100cqh - 100%)));
     border:1px solid #923341;background:#0e0c0d;box-shadow:7px 7px #380b12;
@@ -157,7 +199,7 @@ const apps = ['home', 'clock'];
   header,footer {display:flex;justify-content:space-between;padding:12px 16px;font-size:14px}
   header.title-bar {background:linear-gradient(#b54d59,#751626 16%,#510b17 90%,#35040c);border-color:#953746;text-shadow:none;padding:4px 10px;font:15px monospace}
   #home {--start-x:calc(50vw - 50% - 128px);--start-y:calc(50cqh - 50%)}
-  #clock {--start-x:calc(50vw + 110px);--start-y:calc(50cqh - 50%);width:216px}
+  #clock {--start-x:calc(50vw + 110px);--start-y:calc(50cqh - 50%);width:var(--w,216px)}
   #clock.full {width:100%;justify-content:center}
   #clock.full header {position:absolute;top:0;left:0;right:0}
   @container (width < 700px) and (height > 450px) {
@@ -165,7 +207,7 @@ const apps = ['home', 'clock'];
     #clock {--start-x:calc(50vw - 50%);--start-y:calc(50cqh + 64px)}
   }
   @container (width < 700px) and (height <= 450px) {
-    #home:not(.full) {width:calc(100vw - 244px)}
+    #home:not(.full) {width:var(--w,max(210px,100vw - 244px))}
     #clock {--start-x:calc(100vw - 228px)}
   }
   @container (width < 700px) and (450px < height < 626px) {
@@ -173,6 +215,20 @@ const apps = ['home', 'clock'];
     #clock {--start-y:calc(50cqh - 6px)}
   }
   section.window.full {width:100%;height:100%;transform:none}
+  [data-edge] {position:absolute;touch-action:none;user-select:none;z-index:1}
+  .full [data-edge] {display:none}
+  [data-edge="n"],[data-edge="s"] {left:8px;right:8px;height:8px}
+  [data-edge="w"],[data-edge="e"] {top:8px;bottom:8px;width:8px}
+  [data-edge^="n"] {top:-4px}
+  [data-edge^="s"] {bottom:-4px}
+  [data-edge$="w"] {left:-4px}
+  [data-edge$="e"] {right:-4px}
+  [data-edge="ne"],[data-edge="nw"],[data-edge="se"],[data-edge="sw"] {width:13px;height:13px}
+  [data-edge="se"]::after {
+    content:"";display:block;width:9px;height:9px;
+    background:repeating-linear-gradient(135deg,transparent 0 3px,#bd6670 3px 4px);
+    clip-path:polygon(100% 0,100% 100%,0 100%);
+  }
   .content {overflow:auto;margin:auto;width:min(100%,420px)}
   header.title-bar {height:32px;flex:none;touch-action:none;user-select:none;cursor:move;padding-right:4px}
   .title-bar-text {flex:1;white-space:nowrap}
