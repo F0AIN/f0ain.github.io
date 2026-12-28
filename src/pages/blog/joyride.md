@@ -14,6 +14,8 @@ MacでSkydiveを使ってみて楽しかったので、Androidでも同じこと
 
 検索で見つかった吉祥寺のSOYBEAN FARMの「熊本無添加麦みそ　甘口」の商品ページに、3種類の麦味噌を比較した回答が吹き出しで表示されました。回答では、瀬戸内は甘口で野菜にそのままつけるのに向き、大分は中甘口で汁物や炒め物に合い、熊本は甘口で濃いうま味と麦麹の香りが特徴だと紹介されていました。
 
+<a href="/blog/Screenshot_20261228-230215.png"><img src="/blog/Screenshot_20261228-230215.png" alt="Chromeで開いたSOYBEAN FARMの商品ページに、Joyrideが瀬戸内・大分・熊本の麦味噌の比較結果を表示している画面" width="1080" height="2400" style="display: block; width: 100%; max-width: 360px; height: auto; margin-inline: auto;" /></a>
+
 # 導入手順
 
 [v0.1.29のREADME](https://github.com/fundotinc/joyride/blob/v0.1.29/README.md)によると、対象はAndroid 13以降のARM端末です。Skydiveを利用できるChatGPTアカウントも必要です。対応プランや地域は[OpenAIの案内](https://openai.com/index/meet-skydive/)で確認できます。
